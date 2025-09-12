@@ -1,0 +1,146 @@
+<tool id="metacarp" name="METACARP - local" version="0.0.1">
+    <description>Workflow to screen shotgun metagenomic samples for the presence of biological impurities.</description>
+    <command>
+        <![CDATA[
+        $__tool_directory__/run_metacarp.sh
+
+        ## Input files
+        #if str($input.ilmn_in.ilmn_selector) == 'yes':
+            --ilmn-in $input.ilmn_in.fastq_1 $input.ilmn_in.fastq_2 "$input.ilmn_in.fastq_1.name" "$input.ilmn_in.fastq_2.name"
+        #end if
+
+        #if str($input.ont_in.ont_selector) == 'yes':
+            --ont-in $input.ont_in.fq "$input.ont_in.fq.name"
+        #end if
+
+        --kraken-db ${kraken_database.fields.path}
+
+        #if str($params.usual_suspects.usual_suspect_selector) == 'custom':
+            --usual-suspects $params.usual_suspects.tsv_suspects
+        #end if
+
+        #if str($params.allergens.allergen_selector) == 'custom':
+            --allergens $params.allergens.tsv_allergens
+        #end if
+
+        --cutoff-allergens $params.cutoff_allergens
+        --cutoff-unclassified $params.cutoff_unclassified
+        --cutoff-prok-fungi $params.cutoff_prok_fungi
+        --cutoff-euk $params.cutoff_euk
+
+        #if str($params.confidence.confidence_selector) == 'custom':
+            --cutoff-confidence $params.confidence.json_confidence
+        #end if
+
+        ## Output files
+        --output-html "$html"
+        --output "$html.files_path"
+
+        ]]>
+    </command>
+    <inputs>
+        <!-- Input files -->
+        <section name="input" title="Input files" expanded="true">
+            <conditional name="ilmn_in">
+                <param name="ilmn_selector" type="select" label="Illumina input">
+                    <option value="no" selected="true">No</option>
+                    <option value="yes">Yes</option>
+                </param>
+                <when value="yes">
+                    <param name="fastq_1" type="data" format="fastq,fastqsanger.gz" label="Forward reads"/>
+                    <param name="fastq_2" type="data" format="fastq,fastqsanger.gz" label="Reverse reads"/>
+                </when>
+                <when value="no"/>
+            </conditional>
+
+            <conditional name="ont_in">
+                <param name="ont_selector" type="select" label="ONT input">
+                    <option value="no" selected="true">No</option>
+                    <option value="yes">Yes</option>
+                </param>
+                <when value="yes">
+                    <param name="fq" type="data" format="fastq,fastqsanger.gz" label="FQ files (ONT)"/>
+                </when>
+                <when value="no"/>
+            </conditional>
+
+        </section>
+
+        <!-- Parameters -->
+        <section name="params" title="Parameters" expanded="True">
+            <param label="Select a Kraken database" name="kraken_database" type="select">
+            <options from_data_table="kraken2_db_2.1.1">
+                <validator message="No Kraken database is available" type="no_options" />
+            </options>
+            </param>
+
+            <conditional name="usual_suspects">
+                <param name="usual_suspect_selector" type="select" label="List of usual suspects">
+                    <option value="default" selected="true">Default</option>
+                    <option value="custom">Custom</option>
+                </param>
+                <when value="custom">
+                    <param name="tsv_suspects" type="data" format="tsv" label="TSV file with species, taxid and group (Bacteria, Fungi, Plants, or Animals) of usual suspects"/>
+                </when>
+                <when value="default"/>
+            </conditional>
+
+            <conditional name="allergens">
+                <param name="allergen_selector" type="select" label="List of allergens">
+                    <option value="default" selected="true">Default</option>
+                    <option value="custom">Custom</option>
+                </param>
+                <when value="custom">
+                    <param name="tsv_allergens" type="data" format="tsv" label="TSV file with taxids of allergens"/>
+                </when>
+                <when value="default"/>
+            </conditional>
+
+            <param name="cutoff_allergens" type="float" label="Cutoff allergens" value="1" min="0" max="100"
+                   help="Minimal relative abundance (in %) of allergens detected with Kraken2 to report" />
+
+            <param name="cutoff_unclassified" type="float" label="Cutoff unclassified" value="5" min="0" max="100"
+                   help="Warning threshold for relative abundance (in %) of unclassified reads detected with Kraken2" />
+
+            <param name="cutoff_prok_fungi" type="float" label="Cutoff prokaryotes/fungi" value="0.1" min="0" max="100"
+                   help="Minimal relative abundance (in %) of prokaryotic or fungal species detected with Kraken2 to select for read mapping" />
+
+            <param name="cutoff_euk" type="float" label="Cutoff eukaryotes" value="1" min="0" max="100"
+                   help="Minimal relative abundance (in %) of eukaryotic (non-fungal) species detected with Kraken2 to select for read mapping" />
+
+            <conditional name="confidence">
+                <param name="confidence_selector" type="select" label="Confidence cutoffs">
+                    <option value="default" selected="true">Default</option>
+                    <option value="custom">Custom</option>
+                </param>
+                <when value="custom">
+                    <param name="json_confidence" type="data" format="json" label="JSON configuration file with cutoffs for high and low confidence detection"/>
+                </when>
+                <when value="default"/>
+            </conditional>
+        </section>
+
+    </inputs>
+
+    <outputs>
+        <data name="html" format="html" label="MetaCARP html output" />
+    </outputs>
+
+     <stdio>
+        <exit_code range="1:" level="fatal" />
+     </stdio>
+
+    <citations>
+        <citation type="bibtex">@article{Orval2025,
+            doi = {10.1016/j.lwt.2025.118371},
+            issn = {1096-1127 (Electronic)},
+            journal = {LWT-Food Science and Technology},
+            language = {eng},
+            month = {sep},
+            pages = {e118371}
+            title = {{Development of a shotgun metagenomics workflow for the comprehensive surveillance of biological impurities in vitamin-containing food products.}},
+            year = {2025}
+            }
+        </citation>
+    </citations>
+</tool>
