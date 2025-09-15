@@ -43,7 +43,8 @@ setup(
         'metacarp': [
             'resources/citations/*.json',
             'resources/allergens.tsv',
-            'resources/usual_suspects.tsv'
+            'resources/usual_suspects.tsv',
+            'resources/confidence_cutoffs.json',
             'resources/main_workflow.smk',
             'resources/style.css',
         ]},

@@ -3,10 +3,8 @@ from pathlib import Path
 from typing import Any, Dict
 
 import pandas as pd
-
 from metacarp import version
 from metacarp.app.report.htmlcitation import HtmlCitation
-from metacarp.app.report.htmlelement import HtmlElement
 from metacarp.app.report.htmlreportsection import HtmlReportSection
 from metacarp.app.report.htmltablecell import HtmlTableCell
 
