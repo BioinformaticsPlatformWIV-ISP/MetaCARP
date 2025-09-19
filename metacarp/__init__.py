@@ -8,7 +8,7 @@ from typing import Optional, Sequence
 from metacarp.app.command import Command
 from metacarp.app.utils import snakemakeutils
 from metacarp.app.utils.loggingutils import initialize_logging, logger
-from version import __version__
+from metacarp.version import __version__
 
 
 class METACARP(object):
