@@ -92,6 +92,7 @@ if lambda wildcards: str(config['input'][wildcards.sample]['tech']) == 'illumina
         threads: 4
         shell:
             """
+            ml kraken2_remote/2.1.1
             kraken2 --threads {threads} --gzip-compressed --db {params.DB} --out {output.OUT} --report {output.REPORT} --paired {input.ILMN_1P} {input.ILMN_2P}
             """
 
@@ -155,6 +156,7 @@ if lambda wildcards: str(config['input'][wildcards.sample]['tech']) == 'ont':
         threads: 4
         shell:
             """
+            ml kraken2_remote/2.1.1
             kraken2 --threads {threads} --gzip-compressed --db {params.DB} --out {output.OUT} --report {output.REPORT} {input.ONT}
             """
 
