@@ -1,0 +1,6 @@
+include README.md
+include metacarp/resources/citations/*.json
+include metacarp/resources/*.tsv
+include metacarp/resources/*.json
+include metacarp/resources/*.smk
+include metacarp/resources/*.css

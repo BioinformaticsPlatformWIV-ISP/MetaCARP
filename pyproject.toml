@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools >= 77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "METACARP"
+version = "0.0.1"
+dependencies = [
+  'PuLP==2.7.0',
+        'PyYAML>=6.0',
+        'beautifulsoup4>=4.11.1',
+        'biopython',
+        'numpy>=1.26.4',
+        'pandas>=2.1.0',
+        'pysam==0.23.3',
+        'nanofilt==2.8.0',
+        'snakemake==7.18.2',
+        'yattag>=1.14.0',
+]
+requires-python = ">=3.9"
+authors = [
+  { name="Jolien D'aes", email="bioit@sciensano.be" },
+]
+description = "Workflow to screen shotgun metagenomic samples for the presence of biological impurities."
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICEN[CS]E*"]
+classifiers=[
+        "Development Status :: 4 - Beta",
+        "Intended Audience :: Science/Research",
+        "Topic :: Scientific/Engineering :: Bio-Informatics",
+        "Programming Language :: Python :: 3",
+            ]
+
+[project.scripts]
+METACARP = 'metacarp.run_metacarp:main'
+METACARP_galaxy = 'metacarp.galaxy:main'
+
+[project.urls]
+Homepage = 'https://github.com/BioinformaticsPlatformWIV-ISP/METACARP' #this does not exist (yet)

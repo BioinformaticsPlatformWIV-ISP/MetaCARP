@@ -31,7 +31,6 @@ Python 3.9 or 3.10 is recommended.
 virtualenv metacarp_env --python=python3.10;
 . metacarp_env/bin/activate;
 cd /path/to/MetaCARP
-pip install -r requirements.txt
 python -m pip install .
 ```
 
