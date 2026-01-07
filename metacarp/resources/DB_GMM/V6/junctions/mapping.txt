@@ -1,0 +1,16 @@
+{
+    "seq_0": "GMMamylase2_L {\"allele\": \"GMMamylase2_L\"}",
+    "seq_1": "GMMamylase2_R {\"allele\": \"GMMamylase2_R\"}",
+    "seq_10": "GMMvitb2_691 {\"allele\": \"GMMvitb2_691\"}",
+    "seq_11": "GMMvitb2_804 {\"allele\": \"GMMvitb2_804\"}",
+    "seq_12": "GMMvitb2_693 {\"allele\": \"GMMvitb2_693\"}",
+    "seq_13": "GMMvitb2_694 {\"allele\": \"GMMvitb2_694\"}",
+    "seq_2": "GMMprotease2_L {\"allele\": \"GMMprotease2_L\"}",
+    "seq_3": "GMMprotease2_R {\"allele\": \"GMMprotease2_R\"}",
+    "seq_4": "GMMprotease1_L {\"allele\": \"GMMprotease1_L\"}",
+    "seq_5": "GMMprotease1_R {\"allele\": \"GMMprotease1_R\"}",
+    "seq_6": "GMMamylase1_L {\"allele\": \"GMMamylase1_L\"}",
+    "seq_7": "GMMamylase1_R {\"allele\": \"GMMamylase1_R\"}",
+    "seq_8": "GMMvitb2_558 {\"allele\": \"GMMvitb2_558\"}",
+    "seq_9": "GMMvitb2_690 {\"allele\": \"GMMvitb2_690\"}"
+}

@@ -5,7 +5,7 @@ from pathlib import Path
 import pandas as pd
 
 from metacarp.app.command import Command
-from metacarp.app.report.htmlreport import HtmlReport
+from metacarp.camel_gene_detection.app.components.html.htmlreport import HtmlReport
 from metacarp.app.utils import workflowutils
 from metacarp.app.utils.loggingutils import initialize_logging
 

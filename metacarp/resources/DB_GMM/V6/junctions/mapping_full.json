@@ -1,0 +1,72 @@
+{
+  "seq_0": {
+    "allele": "GMMamylase2_L",
+    "header_orig": "GMMamylase2_L",
+    "cluster": "Cluster_0"
+  },
+  "seq_1": {
+    "allele": "GMMamylase2_R",
+    "header_orig": "GMMamylase2_R",
+    "cluster": "Cluster_1"
+  },
+  "seq_2": {
+    "allele": "GMMprotease2_L",
+    "header_orig": "GMMprotease2_L",
+    "cluster": "Cluster_12"
+  },
+  "seq_3": {
+    "allele": "GMMprotease2_R",
+    "header_orig": "GMMprotease2_R",
+    "cluster": "Cluster_13"
+  },
+  "seq_4": {
+    "allele": "GMMprotease1_L",
+    "header_orig": "GMMprotease1_L",
+    "cluster": "Cluster_2"
+  },
+  "seq_5": {
+    "allele": "GMMprotease1_R",
+    "header_orig": "GMMprotease1_R",
+    "cluster": "Cluster_3"
+  },
+  "seq_6": {
+    "allele": "GMMamylase1_L",
+    "header_orig": "GMMamylase1_L",
+    "cluster": "Cluster_4"
+  },
+  "seq_7": {
+    "allele": "GMMamylase1_R",
+    "header_orig": "GMMamylase1_R",
+    "cluster": "Cluster_5"
+  },
+  "seq_8": {
+    "allele": "GMMvitb2_558",
+    "header_orig": "GMMvitb2_558",
+    "cluster": "Cluster_6"
+  },
+  "seq_9": {
+    "allele": "GMMvitb2_690",
+    "header_orig": "GMMvitb2_690",
+    "cluster": "Cluster_7"
+  },
+  "seq_10": {
+    "allele": "GMMvitb2_691",
+    "header_orig": "GMMvitb2_691",
+    "cluster": "Cluster_8"
+  },
+  "seq_11": {
+    "allele": "GMMvitb2_804",
+    "header_orig": "GMMvitb2_804",
+    "cluster": "Cluster_9"
+  },
+  "seq_12": {
+    "allele": "GMMvitb2_693",
+    "header_orig": "GMMvitb2_693",
+    "cluster": "Cluster_10"
+  },
+  "seq_13": {
+    "allele": "GMMvitb2_694",
+    "header_orig": "GMMvitb2_694",
+    "cluster": "Cluster_11"
+  }
+}

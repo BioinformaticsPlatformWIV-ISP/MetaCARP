@@ -1,0 +1,17 @@
+# config file for metacarp.camel_gene_detection generalities.
+logging:
+  keep_logs: false
+  dir_camel_logs: /logs/metacarp.camel_gene_detection/camel_logs
+  dir_error_logs: /logs/metacarp.camel_gene_detection/error_logs
+  dir_snakemake_configs: /logs/metacarp.camel_gene_detection/pipeline_configs
+
+# Parameters are retrieved from Yaml files with the same name as the tool (can be omitted from config).
+tool_service: yaml
+
+testing:
+  testfiles_dir: /testdata/metacarp.camel_gene_detection
+
+temp_dir: /scratch/temp
+
+db_root: /db
+

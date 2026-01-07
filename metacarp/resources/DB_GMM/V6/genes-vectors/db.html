@@ -1,0 +1,224 @@
+<html><head><title>Gene detection database</title><meta charset="UTF-8" /><style type="text/css">body {
+    max-width: 960px;
+    min-width: 640px;
+}
+
+div.header {
+    background-color: #eaeaea;
+    border: 1px solid #000000;
+    margin:0;
+    padding: 0.5em;
+    font-size: 200%;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    border-radius: 4px;
+}
+
+div.sub_header {
+    background-color: #eaeaea;
+    border: 1px solid #000000;
+    padding: 0.25em 0.25em 0.25em 0.8em;
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    border-radius: 4px;
+    text-align: center;
+}
+
+div.report_section {
+    border-bottom:1px solid #dfdfdf;
+    font-family: Arial, Helvetica, sans-serif;
+    padding: 0.3em 1em 1em;
+}
+
+div.border_bottom {
+    border-bottom:1px solid #dfdfdf;
+    padding-bottom: 1em;
+}
+
+#header_logo {
+    vertical-align: middle;
+    clear: right;
+    display: inline-block;
+    margin-right: 16px;
+}
+
+table.information tr > td:first-child {
+    font-weight: bold;
+}
+
+.alert-box {
+    color:#555;
+    border-radius:10px;
+    font-family:Tahoma,Geneva,Arial,sans-serif;font-size:14px;
+    padding:10px 10px 10px 36px;
+    margin:10px;
+}
+
+.alert-box span {
+    font-weight:bold;
+    text-transform:uppercase;
+}
+
+.error {
+    color: #721c24;
+    background-color:#f8d7da;
+    border: 1px solid #f5c6cb;
+}
+
+.warning {
+    color: #856404;
+    background-color: #fff3cd;
+    border: 1px solid #ffeeba;
+}
+
+.info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}
+
+.not-available {
+    color:red;
+}
+
+/* Background colors */
+.green {
+    background-color: #6EBE50;
+}
+
+.lightgreen {
+    background-color: #BEDCBE;
+}
+.red {
+    background-color: #ff8080;
+}
+
+.grey {
+    background-color: #bfbfbf;
+}
+
+.yellow {
+    background-color: #f4d142;
+}
+
+.orange {
+    background-color: #ffa839;
+}
+
+.plot_cds {
+    background-color: rgb(229, 196, 148);
+}
+
+.plot_rrna {
+    background-color: rgb(255, 217, 47);
+}
+
+.plot_intergenic {
+    background-color: rgb(252, 141, 98);
+}
+.plot_pseudo {
+    background-color: rgb(231, 138, 195);
+}
+
+/* Global table settings */
+table {
+    border-collapse: collapse;
+}
+
+td {
+    padding: 4px 4px;
+}
+
+th {
+    padding: 4px 4px;
+}
+
+/* Table for displaying data */
+table.data {
+    border: 1px solid black;
+}
+
+table.data td {
+    border: 1px solid black;
+    min-width: 45px;
+    text-align: center;
+}
+
+table.data th {
+    border: 1px solid black;
+    font-weight: bold;
+    background-color: #f2f2f2;
+}
+
+/* The switch - the box around the slider */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 60px;
+  height: 34px;
+  margin-bottom: 8px;
+}
+
+/* Hide default HTML checkbox */
+.switch input {display:none;}
+
+/* The slider */
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  -webkit-transition: .4s;
+  transition: .4s;
+}
+
+input:checked + .slider {
+  background-color: #2196F3;
+}
+
+input:focus + .slider {
+  box-shadow: 0 0 1px #2196F3;
+}
+
+input:checked + .slider:before {
+  -webkit-transform: translateX(26px);
+  -ms-transform: translateX(26px);
+  transform: translateX(26px);
+}
+
+/* Rounded sliders */
+.slider.round {
+  border-radius: 34px;
+}
+
+.slider.round:before {
+  border-radius: 50%;
+}
+
+.header-subtitle {
+  color: #6d6d6d;
+}
+
+img.bordered {
+  border: 1px solid grey;
+  padding: 8px;
+}
+
+code.command {
+  font-size: 14px;
+}</style></head><div class="report_section"><h2>Database info</h2><table class="information"><tr><td>Name:</td><td>genes-vectors</td></tr><tr><td>Size:</td><td>26</td></tr><tr><td>Nb. clusters:</td><td>12</td></tr><tr><td>Clustering cutoff: </td><td>80%</td></tr></table><br /></div><div class="report_section"><h2>Clusters</h2><table class="data"><tr><th>Cluster</th><th>Size</th><th>Sequence ids</th></tr><tr><td>Cluster_0</td><td>12</td><td>EryR1-ErythromycinB, TetR1-TetracyclineL, AmpR1-Betalactamase, AmpR2-Betalactamase, ribd-sub-1072, ribe-sub-648, riba-sub-1197, ribh-sub-465, ribt-sub-375, ribh-amy-rev-464, ribt-amy-rev-487, pGMrib</td></tr><tr><td>Cluster_1</td><td>4</td><td>KanR1-aadD, BleoR-Bleomycin, pUB110, pUB110-amylase</td></tr><tr><td>Cluster_2</td><td>1</td><td>pUB110-protease</td></tr><tr><td>Cluster_3</td><td>1</td><td>pHY300PLK</td></tr><tr><td>Cluster_4</td><td>1</td><td>riba-amy-rev-1196</td></tr><tr><td>Cluster_5</td><td>1</td><td>TetR2-TetracyclineC</td></tr><tr><td>Cluster_6</td><td>1</td><td>ribd-amy-rev-1100</td></tr><tr><td>Cluster_7</td><td>1</td><td>KanR2-KanamycinPhosphotransferase</td></tr><tr><td>Cluster_8</td><td>1</td><td>EryR2-ErythromycinC</td></tr><tr><td>Cluster_9</td><td>1</td><td>CmR2-Chloramphenicol</td></tr><tr><td>Cluster_10</td><td>1</td><td>CmR1-Chloramphenicol</td></tr><tr><td>Cluster_11</td><td>1</td><td>ribe-amy-rev-647</td></tr></table><br /></div><div class="report_section"><h2>Commands</h2><h3>samtools faidx 1.17</h3><code class="command">module load samtools/1.17; samtools faidx $WORKING/index_blast/genes-vectors.fasta</code><h3>makeblastdb 2.14.0</h3><code class="command">module load blast/2.14.0; makeblastdb -in $WORKING/index_blast/genes-vectors.fasta -dbtype nucl</code><h3>cd-hit-est 4.6.8</h3><code class="command">module load CD-HIT/4.6.8; cd-hit-est -i $WORKING/clustering/seq_headers.fasta -o $WORKING/clustering/out.fasta -d 0 -c 0.8 -T 8</code><h3>samtools faidx 1.17</h3><code class="command">module load samtools/1.17; samtools faidx $WORKING/index_srst2/genes-vectors-clustered_80.fasta</code><h3>bowtie2 index 2.5.1</h3><code class="command">module load bowtie2/2.5.1; bowtie2-build --quiet $WORKING/index_srst2/genes-vectors-clustered_80.fasta $WORKING/index_srst2/genes-vectors-clustered_80.fasta</code><h3>makeblastdb 2.14.0</h3><code class="command">module load blast/2.14.0; makeblastdb -in $WORKING/index_srst2/genes-vectors-clustered_80.fasta -dbtype nucl</code><h3>KMA</h3><code class="command">ml kma/1.4.12a; kma index -i $WORKING/index_srst2/genes-vectors-clustered_80.fasta -o $WORKING/index_srst2/kma/genes-vectors-clustered_80</code></div><!DOCTYPE HTML></html>

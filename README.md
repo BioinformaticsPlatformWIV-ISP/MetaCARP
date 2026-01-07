@@ -21,6 +21,9 @@ The MetaCARP workflow has the following dependencies:
 - [Fastp 0.23.4](https://github.com/OpenGene/fastp/releases/tag/v0.23.4)
 - [Samtools 1.17](https://github.com/samtools/samtools/releases/tag/1.17)
 
+The GMM screening pipeline has the following additional dependencies:
+- [kma 1.4.18](https://bitbucket.org/genomicepidemiology/kma)
+
 The corresponding binaries should be in your PATH to run the workflow. 
 Other versions of these tools may work, but have not been tested.
 
@@ -83,6 +86,28 @@ METACARP \
     --threads 8
 ```
 
+### GMM screening workflow
+
+An additional script is available to screen shotgun metagenomic samples for the presence of known genetically modified microorganisms (GMM) based on a set of 'junction' sequences and marker genes.
+This workflow employs kma for read-based gene detection and relies on the 'Camel' code base developed by the Bioinformatics Platform of Sciensano.
+ 
+```
+usage: GMM_screening [--ilmn-in ILMN_IN] [--ont-in ONT_IN] [--dir-working DIR_WORKING] --output OUTPUT
+            [--output-tsv OUTPUT_TSV] [--db DB] [--min-identity MIN_IDENTITY] [--min-coverage MIN_COVERAGE] [--threads THREADS]
+
+options:
+  --ilmn-in ILMN_IN     Directory with Illumina input FASTQ files
+  --ont-in ONT_IN       Directory with ONT input FASTQ files
+  --dir-working DIR_WORKING
+                        Working directory
+  --output OUTPUT       Output directory
+  --output-tsv OUTPUT_TSV 
+                        Output report name
+  --db DB Directory with gene detection database (default: resources/DB_GMM/V6/junctions)   
+  --min-identity MIN_IDENTITY   Minimal % identity with template to report kma hit (default: 90)
+  --min-coverage MIN_COVERAGE   Minimum % coverage of template to report kma hit (default: 90)            
+  --threads THREADS
+```
 
 
 ## CONTACT

@@ -1,0 +1,132 @@
+{
+  "seq_0": {
+    "allele": "KanR1-aadD",
+    "header_orig": "KanR1-aadD",
+    "cluster": "Cluster_1"
+  },
+  "seq_1": {
+    "allele": "KanR2-KanamycinPhosphotransferase",
+    "header_orig": "KanR2-KanamycinPhosphotransferase",
+    "cluster": "Cluster_7"
+  },
+  "seq_2": {
+    "allele": "CmR1-Chloramphenicol",
+    "header_orig": "CmR1-Chloramphenicol",
+    "cluster": "Cluster_10"
+  },
+  "seq_3": {
+    "allele": "CmR2-Chloramphenicol",
+    "header_orig": "CmR2-Chloramphenicol",
+    "cluster": "Cluster_9"
+  },
+  "seq_4": {
+    "allele": "BleoR-Bleomycin",
+    "header_orig": "BleoR-Bleomycin",
+    "cluster": "Cluster_1"
+  },
+  "seq_5": {
+    "allele": "EryR1-ErythromycinB",
+    "header_orig": "EryR1-ErythromycinB",
+    "cluster": "Cluster_0"
+  },
+  "seq_6": {
+    "allele": "EryR2-ErythromycinC",
+    "header_orig": "EryR2-ErythromycinC",
+    "cluster": "Cluster_8"
+  },
+  "seq_7": {
+    "allele": "TetR1-TetracyclineL",
+    "header_orig": "TetR1-TetracyclineL",
+    "cluster": "Cluster_0"
+  },
+  "seq_8": {
+    "allele": "TetR2-TetracyclineC",
+    "header_orig": "TetR2-TetracyclineC",
+    "cluster": "Cluster_5"
+  },
+  "seq_9": {
+    "allele": "AmpR1-Betalactamase",
+    "header_orig": "AmpR1-Betalactamase",
+    "cluster": "Cluster_0"
+  },
+  "seq_10": {
+    "allele": "AmpR2-Betalactamase",
+    "header_orig": "AmpR2-Betalactamase",
+    "cluster": "Cluster_0"
+  },
+  "seq_11": {
+    "allele": "pUB110",
+    "header_orig": "pUB110",
+    "cluster": "Cluster_1"
+  },
+  "seq_12": {
+    "allele": "pHY300PLK",
+    "header_orig": "pHY300PLK",
+    "cluster": "Cluster_3"
+  },
+  "seq_13": {
+    "allele": "pUB110-amylase",
+    "header_orig": "pUB110-amylase",
+    "cluster": "Cluster_1"
+  },
+  "seq_14": {
+    "allele": "ribd-sub-1072",
+    "header_orig": "ribd-sub-1072",
+    "cluster": "Cluster_0"
+  },
+  "seq_15": {
+    "allele": "ribe-sub-648",
+    "header_orig": "ribe-sub-648",
+    "cluster": "Cluster_0"
+  },
+  "seq_16": {
+    "allele": "riba-sub-1197",
+    "header_orig": "riba-sub-1197",
+    "cluster": "Cluster_0"
+  },
+  "seq_17": {
+    "allele": "ribh-sub-465",
+    "header_orig": "ribh-sub-465",
+    "cluster": "Cluster_0"
+  },
+  "seq_18": {
+    "allele": "ribt-sub-375",
+    "header_orig": "ribt-sub-375",
+    "cluster": "Cluster_0"
+  },
+  "seq_19": {
+    "allele": "ribd-amy-rev-1100",
+    "header_orig": "ribd-amy-rev-1100",
+    "cluster": "Cluster_6"
+  },
+  "seq_20": {
+    "allele": "ribe-amy-rev-647",
+    "header_orig": "ribe-amy-rev-647",
+    "cluster": "Cluster_11"
+  },
+  "seq_21": {
+    "allele": "riba-amy-rev-1196",
+    "header_orig": "riba-amy-rev-1196",
+    "cluster": "Cluster_4"
+  },
+  "seq_22": {
+    "allele": "ribh-amy-rev-464",
+    "header_orig": "ribh-amy-rev-464",
+    "cluster": "Cluster_0"
+  },
+  "seq_23": {
+    "allele": "ribt-amy-rev-487",
+    "header_orig": "ribt-amy-rev-487",
+    "cluster": "Cluster_0"
+  },
+  "seq_24": {
+    "allele": "pUB110-protease",
+    "header_orig": "pUB110-protease",
+    "cluster": "Cluster_2"
+  },
+  "seq_25": {
+    "allele": "pGMrib",
+    "header_orig": "pGMrib",
+    "cluster": "Cluster_0"
+  }
+}

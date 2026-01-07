@@ -1,6 +1,20 @@
 include README.md
+
 include metacarp/resources/citations/*.json
 include metacarp/resources/*.tsv
 include metacarp/resources/*.json
 include metacarp/resources/*.smk
 include metacarp/resources/*.css
+include metacarp/resources/DB_GMM/V6/junctions/*
+include metacarp/resources/DB_GMM/V6/junctions/kma/*
+include metacarp/resources/DB_GMM/V6/genes-vectors/*
+include metacarp/resources/DB_GMM/V6/genes-vectors/kma/*
+
+include metacarp/camel_gene_detection/resources/css/*.css
+include metacarp/camel_gene_detection/resources/fonts/*.ttf
+include metacarp/camel_gene_detection/resources/javascript/*.js
+include metacarp/camel_gene_detection/resources/snakefile/*.smk
+include metacarp/camel_gene_detection/resources/static/*.png
+include metacarp/camel_gene_detection/config/*.yml
+include metacarp/camel_gene_detection/app/tools/kma/*.yml
+include metacarp/camel_gene_detection/app/tools/pipelines/genedetection/*.yml

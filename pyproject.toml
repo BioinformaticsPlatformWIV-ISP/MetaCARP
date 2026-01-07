@@ -16,6 +16,11 @@ dependencies = [
         'nanofilt==2.8.0',
         'snakemake==7.18.2',
         'yattag>=1.14.0',
+        'pydantic==2.12.5',
+        'humanize==4.15.0',
+        'click==8.3.1',
+        'bs4==0.0.2',
+        'screed==1.1.3'
 ]
 requires-python = ">=3.9"
 authors = [
@@ -35,6 +40,7 @@ classifiers=[
 [project.scripts]
 METACARP = 'metacarp.run_metacarp:main'
 METACARP_galaxy = 'metacarp.galaxy:main'
+GMM_screening = 'metacarp.run_GMM_screening:main'
 
 [project.urls]
-Homepage = 'https://github.com/BioinformaticsPlatformWIV-ISP/METACARP' #this does not exist (yet)
+Homepage = 'https://github.com/BioinformaticsPlatformWIV-ISP/METACARP' #this does not exist yet

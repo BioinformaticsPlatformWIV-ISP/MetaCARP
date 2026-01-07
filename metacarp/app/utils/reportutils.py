@@ -4,9 +4,9 @@ from typing import Any, Dict
 
 import pandas as pd
 from metacarp import version
-from metacarp.app.report.htmlcitation import HtmlCitation
-from metacarp.app.report.htmlreportsection import HtmlReportSection
-from metacarp.app.report.htmltablecell import HtmlTableCell
+from metacarp.camel_gene_detection.app.components.html.htmlcitation import HtmlCitation
+from metacarp.camel_gene_detection.app.components.html.htmlreportsection import HtmlReportSection
+from metacarp.camel_gene_detection.app.components.html.htmltablecell import HtmlTableCell
 
 def create_analysis_info_section(config_: Dict[str, Any]) -> HtmlReportSection:
     """
