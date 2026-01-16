@@ -1,6 +1,5 @@
 import argparse
 import shutil
-import json
 from importlib.resources import files
 from pathlib import Path
 from typing import Optional, Sequence
@@ -11,7 +10,7 @@ from metacarp.app.utils.loggingutils import initialize_logging, logger
 from metacarp.version import __version__
 
 
-class METACARP(object):
+class METACARP:
     """
     Main class to run the MetaCARP pipeline.
     """
@@ -36,7 +35,7 @@ class METACARP(object):
         self._check_dependencies()
 
         # Run Snakemake workflow
-        path_snakefile = Path(str(files('metacarp').joinpath('resources/main_workflow.smk')))
+        path_snakefile = Path(str(files('metacarp').joinpath('resources/snakefiles/main_workflow.smk')))
         path_config = self.__create_config_file()
 
         snakemakeutils.run_snakemake(
@@ -71,14 +70,14 @@ class METACARP(object):
                             default=str(files('metacarp').joinpath('resources/usual_suspects.tsv')))
         parser.add_argument('--allergens', type=Path, help='TSV file with taxids of allergens',
                             default=str(files('metacarp').joinpath('resources/allergens.tsv')))
-        parser.add_argument('--cutoff-allergens', type=float, default=1, help='Minimal relative abundance (in %) of allergens detected with Kraken2 to report')
-        parser.add_argument('--cutoff-unclassified', type=float, default=5, help='Warning threshold for relative abundance (in %) of unclassified reads detected with Kraken2')
+        parser.add_argument('--cutoff-allergens', type=float, default=1, help='Minimal relative abundance (in %%) of allergens detected with Kraken2 to report')
+        parser.add_argument('--cutoff-unclassified', type=float, default=5, help='Warning threshold for relative abundance (in %%) of unclassified reads detected with Kraken2')
         parser.add_argument('--cutoff-prok-fungi', type=float, default=0.1,
-                            help='Minimal relative abundance (in %) of prokaryotic or fungal species detected with Kraken2 to select for read mapping')
+                            help='Minimal relative abundance (in %%) of prokaryotic or fungal species detected with Kraken2 to select for read mapping')
         parser.add_argument('--cutoff-euk', type=float, default=1,
-                            help='Minimal relative abundance (in %) of eukaryotic (non-fungal) species detected with Kraken2 to select for read mapping')
+                            help='Minimal relative abundance (in %%) of eukaryotic (non-fungal) species detected with Kraken2 to select for read mapping')
         parser.add_argument('--cutoff-confidence', default=Path(str(files('metacarp').joinpath('resources/confidence_cutoffs.json'))),
-                            help='Minimal relative abundance (in %) of eukaryotic (non-fungal) species detected with Kraken2 to select for read mapping')
+                            help='JSON configuration file with cutoffs for high and low confidence detection')
 
         # Threads
         parser.add_argument('--threads', type=int, default=4)
@@ -97,13 +96,13 @@ class METACARP(object):
             for fq_file in sorted(Path(self._args.ilmn_in).glob('*.fastq.gz')):
                 name = fq_file.name.split('_')[0]
                 try:
-                    files = [next(Path(self._args.ilmn_in).glob(name + '*_R1_*.fastq.gz')),
-                                               next(Path(self._args.ilmn_in).glob(name + '*_R2_*.fastq.gz'))]
-                    input_dict[name] = {'fq_fw': str(files[0].absolute()), 'fq_rv': str(files[1].absolute()), 'tech': 'ilmn'}
+                    input_files = [next(Path(self._args.ilmn_in).glob(name + '_*_R1_*.fastq.gz')),
+                                               next(Path(self._args.ilmn_in).glob(name + '_*_R2_*.fastq.gz'))]
+                    input_dict[name] = {'fq_fw': str(input_files[0].absolute()), 'fq_rv': str(input_files[1].absolute()), 'tech': 'ilmn'}
                 except StopIteration:
-                    files = [next(Path(self._args.ilmn_in).glob(name + '*_1*.fastq.gz')),
-                     next(Path(self._args.ilmn_in).glob(name + '*_2*.fastq.gz'))]
-                    input_dict[name] = {'fq_fw': str(files[0].absolute()), 'fq_rv': str(files[1].absolute()), 'tech': 'ilmn'}
+                    input_files = [next(Path(self._args.ilmn_in).glob(name + '_1*.fastq.gz')),
+                     next(Path(self._args.ilmn_in).glob(name + '_2*.fastq.gz'))]
+                    input_dict[name] = {'fq_fw': str(input_files[0].absolute()), 'fq_rv': str(input_files[1].absolute()), 'tech': 'ilmn'}
         if self._args.ont_in is not None:
             for fq_file in sorted(Path(self._args.ont_in).glob('*.fastq.gz')):
                 input_dict[fq_file.name.split('.')[0]] = {'fq': str(fq_file.absolute()), 'tech': 'ont'}

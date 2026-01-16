@@ -24,7 +24,7 @@ def parse_galaxy_args() -> Tuple[argparse.Namespace, List[str]]:
 def _extract_dataset_name(fq_in: Path, name_orig: str) -> str:
     """
     Extracts the dataset name from the input FQ file.
-    :param bam_in: Input FQ file
+    :param fq_in: Input FQ file
     :param name_orig: Galaxy name
     :return: Extracted name
     """

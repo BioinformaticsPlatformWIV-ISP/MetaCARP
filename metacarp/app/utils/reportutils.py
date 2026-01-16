@@ -49,8 +49,8 @@ def create_parameter_section(usual_suspects: Path, config_: Dict[str, Any]) -> H
 
 def create_confidence_cutoff_section(confidence_cutoffs: dict) -> HtmlReportSection:
     """
-        Creates the parameter section.
-        :param config_: Configuration data
+        Creates the table with confidence cutoffs.
+        :param confidence_cutoffs: dictionary with confidence cutoffs
         :return: Section
         """
     section = HtmlReportSection('Confidence cutoffs')
@@ -122,9 +122,9 @@ def create_unclassified_section(path_stats: Path, cutoff_unclassified: float) ->
 
 def create_allergens_section(allergens: Path, path_stats: Path) -> HtmlReportSection:
     """
-    Creates the section with output of screening for unclassified reads.
+    Creates the section with output of screening for allergens.
+    :param allergens: Path to the list with allergens
     :param path_stats: Path to the TSV stats file
-    :param cutoff_unclassified: cutoff for warning unclassified reads
     :return: Section
     """
     section = HtmlReportSection('Allergens')
@@ -168,6 +168,7 @@ def create_mapping_section(path_stats: Path, confidence_cutoffs: dict) -> HtmlRe
     """
     Creates the read mapping section.
     :param path_stats: Path to the TSV stats file
+    :param confidence_cutoffs: Dictionary with confidence cutoffs
     :return: Section
     """
     section = HtmlReportSection('Species detection results for ' + path_stats.parent.name)

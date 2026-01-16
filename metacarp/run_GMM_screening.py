@@ -9,7 +9,7 @@ from metacarp.camel_gene_detection.app.command.command import Command
 from metacarp.camel_gene_detection.app.snakemake.snakepipelineutils import SnakePipelineUtils
 from metacarp.camel_gene_detection.app.loggers import initialize_logging, logger
 
-class GMM_SCREENING(object):
+class GmmScreening:
     """
     Main class to run the GMM screening.
     """
@@ -20,7 +20,7 @@ class GMM_SCREENING(object):
         :param args: Arguments (optional)
         :return: None
         """
-        self._args = GMM_SCREENING._parse_arguments(args)
+        self._args = GmmScreening._parse_arguments(args)
         self._path_tsv_out = self._args.output.absolute() / self._args.output_tsv
         if self._path_tsv_out.exists():
             self._path_tsv_out.unlink()
@@ -35,7 +35,7 @@ class GMM_SCREENING(object):
         self._check_dependencies()
 
         # Run Snakemake workflow
-        path_snakefile = Path(str(files('metacarp').joinpath('resources/GMM_screening.smk')))
+        path_snakefile = Path(str(files('metacarp').joinpath('resources/snakefiles/GMM_screening.smk')))
         path_config = self.__create_config_file()
 
         SnakePipelineUtils.run_snakemake(
@@ -65,10 +65,10 @@ class GMM_SCREENING(object):
         parser.add_argument('--output-tsv', type=Path, help='Output report name', default='summary_all_samples.tsv')
 
         # Parameters
-        parser.add_argument('--db', help='Directory with GMM DB_GMM', type=Path,
+        parser.add_argument('--db', help='GMM DB - either "junctions" or "genes-vectors" (default: junctions)', type=Path,
                             default=str(files('metacarp').joinpath('resources/DB_GMM/V6/junctions')))
-        parser.add_argument('--min-identity', type=int, default=90, help='Minimal % identity with template to report kma hit')
-        parser.add_argument('--min-coverage', type=int, default=90, help='Minimum % coverage of template to report kma hit')
+        parser.add_argument('--min-identity', type=int, default=90, help='Minimal %% identity with template to report kma hit')
+        parser.add_argument('--min-coverage', type=int, default=90, help='Minimum %% coverage of template to report kma hit')
 
         # Threads
         parser.add_argument('--threads', type=int, default=4)
@@ -80,13 +80,28 @@ class GMM_SCREENING(object):
         Creates the config file for the Snakemake workflow.
         :return: Path to config file
         """
+        if str(self._args.db) == 'junctions':
+            db_fasta = str(files('metacarp').joinpath('resources/DB_GMM/V6/junctions/GMM_junctions-clustered_80.fasta'))
+        elif str(self._args.db) == 'genes-vectors':
+            db_fasta = Path(str(files('metacarp').joinpath('resources/DB_GMM/V6/genes-vectors/genes-vectors-clustered_80.fasta')))
+        else:
+            raise FileNotFoundError(
+                f'No valid database name provided, either choose "junctions" or "genes-vectors"')
+
         input_dict = {}
         if self._args.ilmn_in is not None:
             for fq_file in sorted(Path(self._args.ilmn_in).glob('*.fastq.gz')):
                 name = fq_file.name.split('_')[0]
-                files = [next(Path(self._args.ilmn_in).glob(name + '*_1*.fastq.gz')),
-                                               next(Path(self._args.ilmn_in).glob(name + '*_2*.fastq.gz'))]
-                input_dict[name] = {'fq_fw': str(files[0].absolute()), 'fq_rv': str(files[1].absolute()), 'tech': 'ilmn'} #must stored 2 files
+                try:
+                    input_files = [next(Path(self._args.ilmn_in).glob(name + '_*_R1_*.fastq.gz')),
+                             next(Path(self._args.ilmn_in).glob(name + '_*_R2_*.fastq.gz'))]
+                    input_dict[name] = {'fq_fw': str(input_files[0].absolute()), 'fq_rv': str(input_files[1].absolute()),
+                                        'tech': 'ilmn'}
+                except StopIteration:
+                    input_files = [next(Path(self._args.ilmn_in).glob(name + '_1*.fastq.gz')),
+                             next(Path(self._args.ilmn_in).glob(name + '_2*.fastq.gz'))]
+                    input_dict[name] = {'fq_fw': str(input_files[0].absolute()), 'fq_rv': str(input_files[1].absolute()),
+                                        'tech': 'ilmn'}
         if self._args.ont_in is not None:
             for fq_file in sorted(Path(self._args.ont_in).glob('*.fastq.gz')):
                 input_dict[fq_file.name.split('.')[0]] = {'fq': str(fq_file.absolute()), 'tech': 'ont'}
@@ -95,7 +110,7 @@ class GMM_SCREENING(object):
                 f'No input datasets found (searched in Illumina={self._args.ilmn_in}, ONT={self._args.ont_in})')
 
         config_data = {
-            'db': str(self._args.db.absolute()),
+            'db': db_fasta,
             'threads': self._args.threads,
             'filters': {
                 'min_identity': self._args.min_identity,
@@ -133,7 +148,7 @@ def main() -> None:
     :return: None
     """
     initialize_logging()
-    main_ = GMM_SCREENING()
+    main_ = GmmScreening()
     main_.run()
 
 if __name__ == '__main__':

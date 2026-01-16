@@ -6,9 +6,8 @@ include metacarp/resources/*.json
 include metacarp/resources/*.smk
 include metacarp/resources/*.css
 include metacarp/resources/DB_GMM/V6/junctions/*
-include metacarp/resources/DB_GMM/V6/junctions/kma/*
 include metacarp/resources/DB_GMM/V6/genes-vectors/*
-include metacarp/resources/DB_GMM/V6/genes-vectors/kma/*
+include metacarp/resources/snakefiles/*.smk
 
 include metacarp/camel_gene_detection/resources/css/*.css
 include metacarp/camel_gene_detection/resources/fonts/*.ttf

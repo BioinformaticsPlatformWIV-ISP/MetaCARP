@@ -12,17 +12,25 @@ and their presence must always be verified through additional (validated) assays
 
 ### MetaCARP is also available on our public [Galaxy instance](https://galaxy.sciensano.be/) (registration required).
 
-## Installation
+----
+
+## INSTALLATION
+
+### CONDA installation
+ 
+[placeholder for conda installation]
+
+### Manual installation
 
 The MetaCARP workflow has the following dependencies:
 - [Kraken2 2.1.1](https://github.com/DerrickWood/kraken2/releases/tag/v2.1.1)
 - [Minimap2 2.26](https://github.com/lh3/minimap2)
-- [Ncbi-datasets 16.40.1](https://github.com/ncbi/datasets/releases/tag/v16.40.1)
+- [NCBI Datasets 16.40.1](https://github.com/ncbi/datasets/releases/tag/v16.40.1)
 - [Fastp 0.23.4](https://github.com/OpenGene/fastp/releases/tag/v0.23.4)
 - [Samtools 1.17](https://github.com/samtools/samtools/releases/tag/1.17)
 
 The GMM screening pipeline has the following additional dependencies:
-- [kma 1.4.18](https://bitbucket.org/genomicepidemiology/kma)
+- [KMA 1.4.18](https://bitbucket.org/genomicepidemiology/kma)
 
 The corresponding binaries should be in your PATH to run the workflow. 
 Other versions of these tools may work, but have not been tested.
@@ -40,10 +48,11 @@ python -m pip install .
 ## USAGE
 
 ```
-usage: METACARP [--ilmn-in ILMN_IN] [--ont-in ONT_IN] [--dir-working DIR_WORKING] --output OUTPUT
-            [--output-html OUTPUT_HTML] --kraken-db KRAKEN_DB [--usual-suspects USUAL_SUSPECTS] [--allergens ALLERGENS] 
+usage: METACARP [--ilmn-in ILMN_IN] [--ont-in ONT_IN] [--dir-working DIR_WORKING] --output OUTPUT [--output-html OUTPUT_HTML] 
+            --kraken-db KRAKEN_DB [--usual-suspects USUAL_SUSPECTS] [--allergens ALLERGENS] 
             [--cutoff-allergens CUTOFF_ALLERGENS] [--cutoff-unclassified CUTOFF_UNCLASSIFIED] 
-            [--cutoff-prok-fungi CUTOFF_PROK_FUNGI] [--cutoff-euk CUTOFF_EUK] [--threads THREADS] [--version]
+            [--cutoff-prok-fungi CUTOFF_PROK_FUNGI] [--cutoff-euk CUTOFF_EUK] 
+            [--cutoff-confidence CUTOFF_CONFIDENCE] [--threads THREADS] [--version]
 
 options:
   --ilmn-in ILMN_IN     Directory with Illumina input FASTQ files
@@ -76,7 +85,7 @@ options:
 
 The MetaCARP workflow processes Illumina and/or ONT FASTQ files as input. 
 Illumina data can be provided using the `--ilmn-in` option, ONT data can be provided using the `--ont-in` option.
-
+All input files should be gzipped, and Illumina file names should be formatted as `{samplename}_*_R1_*.fastq.gz` and `{samplename}_*_R2_*.fastq.gz`, or `{samplename}_1*.fastq.gz` and `{samplename}_2*.fastq.gz`, where the `{samplename}` part does not contain underscores.
 ```
 METACARP \
     --ilmn-in in/ilmn/ \
@@ -103,7 +112,7 @@ options:
   --output OUTPUT       Output directory
   --output-tsv OUTPUT_TSV 
                         Output report name
-  --db DB Directory with gene detection database (default: resources/DB_GMM/V6/junctions)   
+  --db DB Directory with GMM detection database - either a database with junctions (resources/DB_GMM/V6/junctions) or with complete genes-vectors (resources/DB_GMM/V6/genes-vectors) can be chosen   
   --min-identity MIN_IDENTITY   Minimal % identity with template to report kma hit (default: 90)
   --min-coverage MIN_COVERAGE   Minimum % coverage of template to report kma hit (default: 90)            
   --threads THREADS

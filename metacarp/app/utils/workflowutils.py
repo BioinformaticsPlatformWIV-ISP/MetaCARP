@@ -1,5 +1,5 @@
 from pathlib import Path
-
+import shutil
 import pandas as pd
 import numpy as np
 import pysam
@@ -16,6 +16,9 @@ def extract_kraken_info(kraken_report: Path, cutoff_prok_fungi: float, cutoff_eu
     :param kraken_report: kraken report file
     :param cutoff_prok_fungi: cutoff for prokaryotes and fungi
     :param cutoff_euk: cutoff for eukaryotes
+    :param cutoff_allergens: cutoff for allergens
+    :param usual_suspects: Path to file with usual suspects to include
+    :param allergen_file: Path to file with allergens to screen for
     :return: pandas dataframes with unclassified reads, allergens, and selected taxids
     """
     column_names = ['abundance', 'frags1', 'frags2', 'rank', 'taxid', 'name']
@@ -66,12 +69,13 @@ def extract_kraken_info(kraken_report: Path, cutoff_prok_fungi: float, cutoff_eu
 
 def get_taxids(all_taxids: Path) -> set:
     """
-        Get list of taxids
-        :param all_taxids: species detected above cutoff with kraken2 + usual suspects
-        :return: list of unique taxids
-        """
+    Get list of taxids
+    :param all_taxids: species detected above cutoff with kraken2 + usual suspects
+    :return: list of unique taxids
+    """
     taxids = pd.read_csv(all_taxids, sep='\t')
     return taxids.taxid.astype(str).tolist()
+
 def download_genomes(all_taxids: Path, dir_intermediary: Path, dir_genomes: Path) -> None:
     """
     Download reference genomes for a list of taxids
@@ -112,7 +116,15 @@ def download_genomes(all_taxids: Path, dir_intermediary: Path, dir_genomes: Path
             #logger.info(f'Error output: {e.stderr}.')
             logger.info(f'Warning: genome download failed for {taxid}.')
 
+        shutil.rmtree(dir_intermediary.absolute())
+
 def make_bed_files(all_taxids: Path, dir_genome: Path) -> None:
+    """
+    Make bed files for reference genomes
+    :param all_taxids: species detected above cutoff with kraken2 + usual suspects
+    :param dir_genome: directory with downloaded genomes
+    :return: None
+    """
     taxids = get_taxids(all_taxids)
     for taxid in taxids:
         try:
@@ -133,6 +145,14 @@ def make_bed_files(all_taxids: Path, dir_genome: Path) -> None:
                 file.write(line)
 
 def split_bam(all_taxids: Path, bam: Path, reads_basename: Path, dir_genomes: Path) -> None:
+    """
+    Split alignment to concatenated reference into separate bam files per taxid
+    :param all_taxids: species detected above cutoff with kraken2 + usual suspects
+    :param bam: bam file with alignments to all reference genomes
+    :param reads_basename: directory to save split bam files
+    :param dir_genomes: directory with downloaded genomes
+    :return: None
+    """
     taxids = get_taxids(all_taxids)
     bamfile = pysam.AlignmentFile(bam, 'rb')
     genome_region_dict = {}
@@ -163,6 +183,55 @@ def split_bam(all_taxids: Path, bam: Path, reads_basename: Path, dir_genomes: Pa
                 if reference in genome_region_dict[taxid]:
                     genome_bamfiles[taxid].write(read)
 
+def sort_index_stats(taxid: str, reads_basename: Path, tmp_dir: Path, dir_genomes: Path) -> set:
+    """
+    Calculate alignment metrics (depth and breadth of coverage and number of mapped reads) for a given taxid
+    :param taxid: taxid to calculate alignment metrics for
+    :param reads_basename: directory with split bam files
+    :param dir_genomes: directory with downloaded genomes
+    :return: tuple of (depth of coverage, breadth of coverage, number of mapped reads)
+    """
+    refgen_bam = str(list(reads_basename.glob(taxid + '.bam'))[0])
+    # sort bam file
+    command = Command(' '.join([
+        'samtools sort',
+        refgen_bam,
+        '-T', f'{tmp_dir}',
+        '>',
+        f'{reads_basename}/{taxid}.sorted.bam',
+    ]))
+    command.run(tmp_dir)
+
+    # calculate depth and breadth of coverage
+    depthfile = taxid + '_depth.tsv'
+    command = Command(' '.join([
+        'samtools depth',
+        '-a',
+        '-b', f'{dir_genomes}/{taxid}.bed',
+        f'{reads_basename}/{taxid}.sorted.bam',
+        '>',
+        f'{reads_basename}/{depthfile}'
+    ]))
+    command.run(tmp_dir)
+
+    data_depth = pd.read_table(Path(reads_basename / depthfile), names=['chr', 'pos', 'depth'])
+    depth = data_depth['depth'].mean() if not data_depth.empty else 0.0
+    breadth = (100 * (sum(data_depth['depth'] > 0) / len(data_depth))) if sum(data_depth['depth'] > 0) != 0 else 0.0
+
+    # calculate the amount of mapped reads
+    command = Command(' '.join([
+        'samtools view',
+        '-F 0x4',
+        f'{reads_basename}/{taxid}.sorted.bam',
+        '| cut -f1',
+        '| sort',
+        '| uniq',
+        '| wc -l',
+    ]))
+    command.run(tmp_dir)
+    reads = int(command.stdout)
+
+    return depth, breadth, reads
 def sanitize_input_name(name: str, extension: str) -> str:
     """
     Sanitizes the input file name.
