@@ -7,8 +7,8 @@ rule all_ilmn:
     This rules ensures that the required output files are generated.
     """
     input:
-        REPORT = expand(rules.classify_short_reads.output.REPORT,ilmn=samples_ilmn),
-        MAPPED = expand(rules.merge_bam.output.MAPPED, ilmn=samples_ilmn)
+        REPORT = lambda wildcards: expand(rules.classify_short_reads.output.REPORT,ilmn=samples_ilmn),
+        MAPPED = lambda wildcards: expand(rules.merge_bam.output.MAPPED, ilmn=samples_ilmn)
 
 rule filter_short_reads:
     """

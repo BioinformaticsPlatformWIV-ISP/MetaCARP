@@ -7,9 +7,9 @@ rule all_ont:
     This rules ensures that the required output files are generated.
     """
     input:
-        FILTER = expand(rules.filter_long_reads.output.ONT, ont=samples_ont),
-        REPORT = expand(rules.classify_long_reads.output.REPORT, ont=samples_ont),
-        MAPPED = expand(rules.map_long_reads.output.MAPPED, ont=samples_ont)
+        FILTER = lambda wildcards: expand(rules.filter_long_reads.output.ONT, ont=samples_ont),
+        REPORT = lambda wildcards: expand(rules.classify_long_reads.output.REPORT, ont=samples_ont),
+        MAPPED = lambda wildcards: expand(rules.map_long_reads.output.MAPPED, ont=samples_ont)
 
 rule filter_long_reads:
     """
