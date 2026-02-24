@@ -94,14 +94,15 @@ class METACARP:
         input_dict = {}
         if self._args.ilmn_in is not None:
             for fq_file in sorted(Path(self._args.ilmn_in).glob('*.fastq.gz')):
-                name = fq_file.name.split('_')[0]
                 try:
+                    name = fq_file.name.split('_S*_R1')[0]
                     input_files = [next(Path(self._args.ilmn_in).glob(name + '_*_R1_*.fastq.gz')),
                                                next(Path(self._args.ilmn_in).glob(name + '_*_R2_*.fastq.gz'))]
                     input_dict[name] = {'fq_fw': str(input_files[0].absolute()), 'fq_rv': str(input_files[1].absolute()), 'tech': 'ilmn'}
                 except StopIteration:
-                    input_files = [next(Path(self._args.ilmn_in).glob(name + '_1*.fastq.gz')),
-                     next(Path(self._args.ilmn_in).glob(name + '_2*.fastq.gz'))]
+                    name = fq_file.name.split('_1.fastq.gz')[0]
+                    input_files = [next(Path(self._args.ilmn_in).glob(name + '_1.fastq.gz')),
+                     next(Path(self._args.ilmn_in).glob(name + '_2.fastq.gz'))]
                     input_dict[name] = {'fq_fw': str(input_files[0].absolute()), 'fq_rv': str(input_files[1].absolute()), 'tech': 'ilmn'}
         if self._args.ont_in is not None:
             for fq_file in sorted(Path(self._args.ont_in).glob('*.fastq.gz')):

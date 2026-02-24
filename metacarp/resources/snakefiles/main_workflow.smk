@@ -55,7 +55,7 @@ rule summary:
         report.add_html_object(reportutils.create_unclassified_section(Path(input.UNCLASSIFIED), params.cutoff_unclassified))
         report.add_html_object(reportutils.create_allergens_section(Path(params.allergens), Path(input.ALLERGENS)))
         for sample in input.MAPPING_STATS:
-            name = sample.split('/')[-2]
+            name = Path(sample).parent.name
             if config['input'][name]['tech'] == 'ont':
                 report.add_html_object(reportutils.create_mapping_section(Path(sample),confidence_cutoffs['ont']))
             else:
@@ -74,7 +74,7 @@ rule get_kraken_results:
         KRAKEN_REPORT = working_dir / 'kraken2' / '{sample}'/ 'out.kreport'
     output:
         ALL_TAXIDS = working_dir / 'stats' / '{sample}/taxids.tsv',
-        KRAKEN_ALLERGENS= working_dir / 'stats' / '{sample}/kraken_allergens.tsv',
+        KRAKEN_ALLERGENS = working_dir / 'stats' / '{sample}/kraken_allergens.tsv',
         KRAKEN_UNCLASSIFIED = working_dir / 'stats' / '{sample}/kraken_unclassified.tsv'
     params:
         cutoff_prok_fungi = config['filters']['cutoff_prok_fungi'],
@@ -108,7 +108,7 @@ rule download_kraken_genomes:
     params:
         dir_gen = lambda wildcards: working_dir / 'genomes' / wildcards.sample,
         dir_ref = lambda wildcards: working_dir / 'reference' / wildcards.sample,
-        intermediary_files= lambda wildcards: working_dir / 'intermediary_download_files' / wildcards.sample
+        intermediary_files = lambda wildcards: working_dir / 'intermediary_download_files' / wildcards.sample
     threads: 1
     run:
         Path(params.dir_gen).mkdir(parents=True,exist_ok=True)
@@ -157,9 +157,9 @@ rule index_reference:
     shell:
         """
         minimap2 \
-        -I750G -x {params.minimap2_preset} \
-        -d {output.MMI} \
-        {input.CONCATENATED_REFGENS}
+            -I750G -x {params.minimap2_preset} \
+            -d {output.MMI} \
+            {input.CONCATENATED_REFGENS}
         """
 
 rule filter_alignment:
@@ -179,12 +179,12 @@ rule filter_alignment:
     shell:
         """
         samtools view \
-        -F 2304 \
-        -q {params.mapq_cutoff} \
-        {input.MAPPED} \
-        --unoutput {output.DISCARDED} \
-        -o {output.FILTERED} \
-        -T {params.tmp_dir}
+            -F 2304 \
+            -q {params.mapq_cutoff} \
+            {input.MAPPED} \
+            --unoutput {output.DISCARDED} \
+            -o {output.FILTERED} \
+            -T {params.tmp_dir}
         samtools index -c {output.FILTERED}
         """
 
@@ -193,7 +193,7 @@ rule split_bam:
     Split bam file according to taxid
     """
     input:
-        FILTERED= working_dir / 'mapping' / '{sample}' / 'filtered_reads.sorted.bam',
+        FILTERED = working_dir / 'mapping' / '{sample}' / 'filtered_reads.sorted.bam',
         ALL_TAXIDS = working_dir / 'stats' / '{sample}' / 'taxids.tsv',
         BED = working_dir / 'genomes' / '{sample}' / 'bed_ready.txt'
     output:

@@ -85,7 +85,7 @@ options:
 
 The MetaCARP workflow processes Illumina and/or ONT FASTQ files as input. 
 Illumina data can be provided using the `--ilmn-in` option, ONT data can be provided using the `--ont-in` option.
-All input files should be gzipped, and Illumina file names should be formatted as `{samplename}_*_R1_*.fastq.gz` and `{samplename}_*_R2_*.fastq.gz`, or `{samplename}_1*.fastq.gz` and `{samplename}_2*.fastq.gz`, where the `{samplename}` part does not contain underscores.
+All input files should be gzipped, and Illumina file names should be formatted as `{samplename}_S*_R1_*.fastq.gz` and `{samplename}_S*_R2_*.fastq.gz`, or `{samplename}_1.fastq.gz` and `{samplename}_2.fastq.gz`.
 ```
 METACARP \
     --ilmn-in in/ilmn/ \

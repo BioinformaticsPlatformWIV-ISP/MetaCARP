@@ -7,9 +7,9 @@ rule all_ont:
     This rules ensures that the required output files are generated.
     """
     input:
-        FILTER = lambda wildcards: expand(rules.filter_long_reads.output.ONT, ont=samples_ont),
-        REPORT = lambda wildcards: expand(rules.classify_long_reads.output.REPORT, ont=samples_ont),
-        MAPPED = lambda wildcards: expand(rules.map_long_reads.output.MAPPED, ont=samples_ont)
+        FILTER = expand(rules.filter_long_reads.output.ONT, ont=samples_ont),
+        REPORT = expand(rules.classify_long_reads.output.REPORT, ont=samples_ont),
+        MAPPED = expand(rules.map_long_reads.output.MAPPED, ont=samples_ont)
 
 rule filter_long_reads:
     """
@@ -24,10 +24,10 @@ rule filter_long_reads:
     threads: 4
     shell:
         """
-        gunzip -c {input.FQ} \
-        | NanoFilt -q {params.q} \
-        | pigz -p {threads} \
-        > {output.ONT}
+        gunzip -c {input.FQ} |
+            NanoFilt -q {params.q} |
+            pigz -p {threads} \
+            > {output.ONT}
         """
 
 rule classify_long_reads:
@@ -35,23 +35,23 @@ rule classify_long_reads:
     Run kraken2 on the filtered reads
     """
     input:
-        ONT= working_dir / 'trim' / 'ont' / '{ont}' / '{ont}_trimmed.fastq.gz'
+        ONT = working_dir / 'trim' / 'ont' / '{ont}' / '{ont}_trimmed.fastq.gz'
     output:
         OUT = temp(working_dir / 'kraken2' / '{ont}' / 'kraken_out.txt'),
-        REPORT= working_dir / 'kraken2' / '{ont}' / 'out.kreport',
+        REPORT = working_dir / 'kraken2' / '{ont}' / 'out.kreport'
     params:
-        DB = Path(config['kraken_db']),
+        DB = Path(config['kraken_db'])
     threads: 4
     shell:
         """
         ml kraken2_remote/2.1.1
         kraken2 \
-        --threads {threads} \
-        --gzip-compressed \
-        --db {params.DB} \
-        --out {output.OUT} \
-        --report {output.REPORT} \
-        {input.ONT}
+            --threads {threads} \
+            --gzip-compressed \
+            --db {params.DB} \
+            --out {output.OUT} \
+            --report {output.REPORT} \
+            {input.ONT}
         """
 
 rule map_long_reads:
@@ -70,9 +70,9 @@ rule map_long_reads:
     shell:
         """
         minimap2 \
-        -a -x {params.minimap2_preset} \
-        {input.MMI} {input.ONT} \
-        -t {threads} \
-        | samtools view -b - \
-        | samtools sort - -o {output.MAPPED} -T {params.tmp_dir}
+            -a -x {params.minimap2_preset} \
+            {input.MMI} {input.ONT} \
+            -t {threads} |
+            samtools view -b - |
+            samtools sort - -o {output.MAPPED} -T {params.tmp_dir}
         """

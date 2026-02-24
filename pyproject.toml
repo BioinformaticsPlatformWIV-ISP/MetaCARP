@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "METACARP"
 version = "0.0.1"
 dependencies = [
-  'PuLP==2.7.0',
+        'PuLP==2.7.0',
         'PyYAML>=6.0',
         'beautifulsoup4>=4.11.1',
         'biopython',
@@ -23,9 +23,7 @@ dependencies = [
         'screed==1.1.3'
 ]
 requires-python = ">=3.9"
-authors = [
-  { name="Jolien D'aes", email="bioit@sciensano.be" },
-]
+authors = [ { name="Jolien D'aes", email="bioit@sciensano.be" } ]
 description = "Workflow to screen shotgun metagenomic samples for the presence of biological impurities."
 readme = "README.md"
 license = "GPL-3.0-or-later"
@@ -34,8 +32,8 @@ classifiers=[
         "Development Status :: 4 - Beta",
         "Intended Audience :: Science/Research",
         "Topic :: Scientific/Engineering :: Bio-Informatics",
-        "Programming Language :: Python :: 3",
-            ]
+        "Programming Language :: Python :: 3"
+]
 
 [project.scripts]
 METACARP = 'metacarp.run_metacarp:main'
