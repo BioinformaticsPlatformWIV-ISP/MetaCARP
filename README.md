@@ -17,8 +17,18 @@ and their presence must always be verified through additional (validated) assays
 ## INSTALLATION
 
 ### CONDA installation
- 
-[placeholder for conda installation]
+
+```
+conda install -c bioconda -c conda-forge metacarp
+```
+
+If the above command fails, MetaCARP can be installed in a new environment using the following commands:
+
+```
+conda create -n metacarp python=3.10
+conda activate metacarp
+conda install bioconda::metacarp -c bioconda -c conda-forge
+```
 
 ### Manual installation
 
@@ -35,14 +45,12 @@ The GMM screening pipeline has the following additional dependencies:
 The corresponding binaries should be in your PATH to run the workflow. 
 Other versions of these tools may work, but have not been tested.
 
-The required Python packages are listed in the `requirements.txt` file. 
-Python 3.9 or 3.10 is recommended.
+Python 3.10 is recommended.
 
 ```
 virtualenv metacarp_env --python=python3.10;
 . metacarp_env/bin/activate;
-cd /path/to/MetaCARP
-python -m pip install .
+pip install metacarp;
 ```
 
 ## USAGE
@@ -127,4 +135,4 @@ If you use this tool, please consider citing our [publication](https://doi.org/1
 
 -----
 
-Copyright - 2025 Jolien D'aes <jolien.daes@sciensano.be>
+Copyright - 2026 Jolien D'aes <jolien.daes@sciensano.be>

@@ -140,7 +140,7 @@ class METACARP:
         :return: None
         """
         commands = {
-            #'kraken2': 'kraken2 --version',
+            'kraken2': 'kraken2 --version',
             'minimap2': 'minimap2 --version',
             'ncbi-datasets': 'datasets --version',
             'fastp': 'fastp --version',

@@ -44,7 +44,6 @@ rule classify_long_reads:
     threads: 4
     shell:
         """
-        ml kraken2_remote/2.1.1
         kraken2 \
             --threads {threads} \
             --gzip-compressed \
