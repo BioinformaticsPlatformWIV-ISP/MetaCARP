@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "METACARP"
-version = "0.0.1"
+version = "1.0.0"
 dependencies = [
         'PuLP==2.7.0',
         'PyYAML>=6.0',
@@ -41,4 +41,4 @@ METACARP_galaxy = 'metacarp.galaxy:main'
 GMM_screening = 'metacarp.run_GMM_screening:main'
 
 [project.urls]
-Homepage = 'https://github.com/BioinformaticsPlatformWIV-ISP/METACARP' #this does not exist yet
+Homepage = 'https://github.com/BioinformaticsPlatformWIV-ISP/METACARP'
