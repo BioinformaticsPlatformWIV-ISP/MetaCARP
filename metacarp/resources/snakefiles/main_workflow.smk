@@ -236,7 +236,8 @@ rule sort_index_stats:
                 logger.info("Warning: Skipped {0} because file was missing".format(taxid))
                 continue
             depth, breadth, reads = workflowutils.sort_index_stats(taxid,params.reads_basename,params.tmp_dir,params.dir_genomes)
-            summary.append([taxid, round(depth,1), round(breadth,1), reads])
+            if reads > 4:
+                summary.append([taxid, round(depth,1), round(breadth,1), reads])
 
         summary = pd.DataFrame(summary,columns=['taxid', 'depth', 'breadth', 'reads'])
         other_info = pd.read_csv(input.ALL_TAXIDS,sep='\t')

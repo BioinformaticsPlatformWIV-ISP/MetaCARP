@@ -112,7 +112,7 @@ options:
   --output OUTPUT       Output directory
   --output-tsv OUTPUT_TSV 
                         Output report name
-  --db DB Directory with GMM detection database - either a database with junctions (resources/DB_GMM/V6/junctions) or with complete genes-vectors (resources/DB_GMM/V6/genes-vectors) can be chosen   
+  --db DB Directory with GMM detection database - either the database 'junctions' (resources/DB_GMM/V6/junctions) or 'genes-vectors' with complete genes and vectors (resources/DB_GMM/V6/genes-vectors) can be chosen   
   --min-identity MIN_IDENTITY   Minimal % identity with template to report kma hit (default: 90)
   --min-coverage MIN_COVERAGE   Minimum % coverage of template to report kma hit (default: 90)            
   --threads THREADS

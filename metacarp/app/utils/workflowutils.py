@@ -202,22 +202,6 @@ def sort_index_stats(taxid: str, reads_basename: Path, tmp_dir: Path, dir_genome
     ]))
     command.run(tmp_dir)
 
-    # calculate depth and breadth of coverage
-    depthfile = taxid + '_depth.tsv'
-    command = Command(' '.join([
-        'samtools depth',
-        '-a',
-        '-b', f'{dir_genomes}/{taxid}.bed',
-        f'{reads_basename}/{taxid}.sorted.bam',
-        '>',
-        f'{reads_basename}/{depthfile}'
-    ]))
-    command.run(tmp_dir)
-
-    data_depth = pd.read_table(Path(reads_basename / depthfile), names=['chr', 'pos', 'depth'])
-    depth = data_depth['depth'].mean() if not data_depth.empty else 0.0
-    breadth = (100 * (sum(data_depth['depth'] > 0) / len(data_depth))) if sum(data_depth['depth'] > 0) != 0 else 0.0
-
     # calculate the amount of mapped reads
     command = Command(' '.join([
         'samtools view',
@@ -230,6 +214,26 @@ def sort_index_stats(taxid: str, reads_basename: Path, tmp_dir: Path, dir_genome
     ]))
     command.run(tmp_dir)
     reads = int(command.stdout)
+
+    # calculate depth and breadth of coverage if there are at least 50 mapped reads:
+    if reads > 4:
+        depthfile = taxid + '_depth.tsv'
+        command = Command(' '.join([
+            'samtools depth',
+            '-aa',
+            '-b', f'{dir_genomes}/{taxid}.bed',
+            f'{reads_basename}/{taxid}.sorted.bam',
+            '>',
+            f'{reads_basename}/{depthfile}'
+        ]))
+        command.run(tmp_dir)
+
+        data_depth = pd.read_table(Path(reads_basename / depthfile), names=['chr', 'pos', 'depth'])
+        depth = data_depth['depth'].mean() if not data_depth.empty else 0.0
+        breadth = (100 * (sum(data_depth['depth'] > 0) / len(data_depth))) if sum(data_depth['depth'] > 0) != 0 else 0.0
+    else:
+        depth = 0.0
+        breadth = 0.0
 
     return depth, breadth, reads
 def sanitize_input_name(name: str, extension: str) -> str:
