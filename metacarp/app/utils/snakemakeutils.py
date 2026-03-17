@@ -8,6 +8,57 @@ from metacarp.app.command import Command
 from metacarp.app.utils.loggingutils import logger
 
 
+def parse_illumina_pairs(ilmn_dir: Path) -> dict:
+    """
+    Parse Illumina paired-end files using pattern matching.
+    Supports standard Illumina naming and simple R1/R2 naming.
+    """
+    input_dict = {}
+
+    # Pattern 1: Standard Illumina naming (e.g., Sample_S1_L001_R1_001.fastq.gz)
+    illumina_pattern = re.compile(r'^(.+?)_S\d+_L\d+_R[12]_\d+\.fastq\.gz$')
+
+    # Pattern 2: Simple R1/R2 naming (e.g., Sample_1.fastq.gz or Sample_R1.fastq.gz)
+    simple_pattern = re.compile(r'^(.+?)_[R]?[12]\.fastq\.gz$')
+
+    files = sorted(ilmn_dir.glob('*.fastq.gz'))
+    processed = set()
+
+    for fq_file in files:
+        if fq_file in processed:
+            continue
+
+        # Try standard Illumina format
+        match = illumina_pattern.match(fq_file.name)
+        if match:
+            sample_name = match.group(1)
+            r1_pattern = f"{sample_name}_S*_L*_R1_*.fastq.gz"
+            r2_pattern = f"{sample_name}_S*_L*_R2_*.fastq.gz"
+        else:
+            # Try simple format
+            match = simple_pattern.match(fq_file.name)
+            if not match:
+                logger.warning(f"Skipping file with unrecognized format: {fq_file.name}")
+                continue
+            sample_name = match.group(1)
+            r1_pattern = f"{sample_name}_[R]?1.fastq.gz"
+            r2_pattern = f"{sample_name}_[R]?2.fastq.gz"
+
+        r1_files = list(ilmn_dir.glob(r1_pattern))
+        r2_files = list(ilmn_dir.glob(r2_pattern))
+
+        if len(r1_files) == 1 and len(r2_files) == 1:
+            input_dict[sample_name] = {
+                'fq_fw': str(r1_files[0].absolute()),
+                'fq_rv': str(r2_files[0].absolute()),
+                'tech': 'ilmn'
+            }
+            processed.update([r1_files[0], r2_files[0]])
+        else:
+            logger.warning(f"Could not find paired files for sample: {sample_name}")
+
+    return input_dict
+
 def generate_config_file(config_data: Dict[str, Any], output_dir: Path, output_basename: str = 'config.yml') -> str:
     """
     Generates a configuration file for Snakemake in YAML file format.

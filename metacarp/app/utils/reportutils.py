@@ -112,7 +112,7 @@ def create_unclassified_section(path_stats: Path, cutoff_unclassified: float) ->
         Samples with a % unclassified reads above the specified cutoff are displayed in orange (warning).
         """
         )
-    except:
+    except (FileNotFoundError, pd.errors.EmptyDataError, KeyError):
         section.add_paragraph(
             """
             No unclassified reads were detected for any of the samples
@@ -146,7 +146,7 @@ def create_allergens_section(allergens: Path, path_stats: Path) -> HtmlReportSec
         """
         )
     #if table is empty: no allergens detected
-    except:
+    except (FileNotFoundError, pd.errors.EmptyDataError, KeyError):
         section.add_paragraph(
             """
             No allergens were detected above the given threshold for any of the samples.
@@ -175,9 +175,9 @@ def create_mapping_section(path_stats: Path, confidence_cutoffs: dict) -> HtmlRe
     data = pd.read_table(path_stats)
     bacteria = data[(data['group'] == 'Bacteria') & (data['breadth'] >= confidence_cutoffs['prok']['lc'])]
     fungi = data[(data['group'] == 'Fungi') & (data['breadth'] >= confidence_cutoffs['fungi']['lc'])]
-    other_euk = (data[(data['group'].isin(['Animals', 'Plants'])) &
-                     (data['reads'] >= confidence_cutoffs['euk']['lc'])] &
-                     (data['breadth'] >= 0.05)) #minimal filter to avoid spurious false positives
+    other_euk = data[(data['group'].isin(['Animals', 'Plants'])) &
+                     (data['reads'] >= confidence_cutoffs['euk']['lc']) &
+                     (data['breadth'] >= 0.05)] #minimal filter to avoid spurious false positives
     header = ['Species', 'Depth of coverage', 'Breadth of coverage (%)', 'Mapped reads', 'Abundance (kraken2)']
     if len(bacteria) > 0:
         section.add_paragraph('Detected prokaryotes:')

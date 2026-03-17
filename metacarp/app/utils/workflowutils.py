@@ -22,49 +22,59 @@ def extract_kraken_info(kraken_report: Path, cutoff_prok_fungi: float, cutoff_eu
     :return: pandas dataframes with unclassified reads, allergens, and selected taxids
     """
     column_names = ['abundance', 'frags1', 'frags2', 'rank', 'taxid', 'name']
-    taxa = pd.read_csv(kraken_report, sep='\t', names= column_names)
+    taxa = pd.read_csv(kraken_report, sep='\t', names=column_names)
+    taxa['name'] = taxa['name'].str.strip()
+
     sample = Path(kraken_report).parent.name
     usual = pd.read_csv(usual_suspects, sep='\t')
-    usual_taxids = usual.taxid.tolist()
-    allergens = pd.read_csv(allergen_file, sep='\t')
-    allergens_taxids = allergens.taxid.tolist()
-    taxids = {}
-    allergens = {}
-    unclassified = {}
-    for organism in taxa.index:
-        # screen for unclassified reads
-        if taxa['rank'][organism] == 'U':
-            unclassified[sample] = [taxa['abundance'][organism], taxa['frags1'][organism]]
-        # screen for allergens
-        if taxa['taxid'][organism] in allergens_taxids and taxa['abundance'][organism] >= cutoff_allergens:
-                allergens[taxa['name'][organism]] = [taxa['abundance'][organism], taxa['frags1'][organism]]
-        #screen for taxa above provided cutoffs
-        if taxa['rank'][organism] == 'D' and taxa['name'][organism].strip() == 'Bacteria':
-            group = 'Bacteria'
-        elif taxa['rank'][organism] == 'K' and taxa['name'][organism].strip() == 'Metazoa':
-            group = 'Animals'
-        elif taxa['rank'][organism] == 'K' and taxa['name'][organism].strip() == 'Viridiplantae':
-            group = 'Plants'
-        elif taxa['rank'][organism] == 'K' and taxa['name'][organism].strip() == 'Fungi':
-            group = 'Fungi'
-        elif taxa['rank'][organism] == 'D' and taxa['name'][organism].strip() == 'Viruses':  # exclude viruses from further analysis
-            group = 'Viruses'
-        if taxa['rank'][organism] == 'S' and taxa['abundance'][organism] >= cutoff_prok_fungi:
-            if group in ['Bacteria', 'Fungi'] and ' sp. ' not in taxa['name'][organism]:  # exclude species without a species level classification
-                taxids[taxa['name'][organism].strip()]= [taxa['taxid'][organism], group, taxa['abundance'][organism]]
-            if group in ['Animals', 'Plants'] and taxa['abundance'][organism] >= cutoff_euk:
-                taxids[taxa['name'][organism].strip()]= [taxa['taxid'][organism], group, taxa['abundance'][organism]]
-        elif taxa['rank'][organism] == 'S' and taxa['taxid'][organism] in usual_taxids: # if species is in the usual suspect list, add it regardless of the abundance
-            taxids[taxa['name'][organism].strip()] = [taxa['taxid'][organism], group, taxa['abundance'][organism]]
-    unclassified = pd.DataFrame.from_dict(unclassified, orient='index', columns=['abundance', 'reads'])
-    allergens = pd.DataFrame.from_dict(allergens, orient='index', columns=['abundance', 'reads'])
-    allergens['species'] = allergens.index
-    taxids = pd.DataFrame.from_dict(taxids, orient='index', columns=['taxid', 'group', 'abundance'])
-    taxids['species'] = taxids.index
-    #now add the remaining usual suspects to the table
+    allergens_df = pd.read_csv(allergen_file, sep='\t')
+
+    # Screen for unclassified reads
+    unclassified_mask = taxa['rank'] == 'U'
+    unclassified = taxa.loc[unclassified_mask, ['abundance', 'frags1']].copy()
+    unclassified.index = [sample]
+    unclassified.columns = ['abundance', 'reads']
+
+    # Screen for allergens
+    allergen_mask = (taxa['taxid'].isin(allergens_df['taxid'].tolist())) & (taxa['abundance'] >= cutoff_allergens)
+    allergens = taxa.loc[allergen_mask, ['name', 'abundance', 'frags1']].copy()
+    allergens.columns = ['species', 'abundance', 'reads']
+    allergens = allergens.set_index('species')
+
+    # Assign groups
+    conditions = [
+        (taxa['rank'] == 'D') & (taxa['name'] == 'Bacteria'),
+        (taxa['rank'] == 'K') & (taxa['name'] == 'Metazoa'),
+        (taxa['rank'] == 'K') & (taxa['name'] == 'Viridiplantae'),
+        (taxa['rank'] == 'K') & (taxa['name'] == 'Fungi'),
+        (taxa['rank'] == 'D') & (taxa['name'] == 'Viruses')
+    ]
+    choices = ['Bacteria', 'Animals', 'Plants', 'Fungi', 'Viruses']
+    taxa['group'] = np.select(conditions, choices, default=None)
+
+    # Forward fill group to species level
+    taxa['group'] = taxa['group'].ffill()
+
+    # Filter species level
+    species_mask = taxa['rank'] == 'S'
+    prok_fungi_mask = (taxa['group'].isin(['Bacteria', 'Fungi'])) & \
+                      (taxa['abundance'] >= cutoff_prok_fungi) & \
+                      (~taxa['name'].str.contains(' sp. ', na=False))
+    euk_mask = (taxa['group'].isin(['Animals', 'Plants'])) & \
+               (taxa['abundance'] >= cutoff_euk)
+    usual_suspects_mask = taxa['taxid'].isin(usual['taxid'].tolist())
+
+    final_mask = species_mask & (prok_fungi_mask | euk_mask | usual_suspects_mask)
+
+    taxids = taxa.loc[final_mask, ['name', 'taxid', 'group', 'abundance']].copy()
+    taxids.columns = ['species', 'taxid', 'group', 'abundance']
+    taxids = taxids.set_index('species')
+
+    # Add missing usual suspects
     usual['abundance'] = np.nan
-    missing_usual = usual[~usual.taxid.isin(taxids.taxid)]
-    all_taxids = pd.concat([taxids, missing_usual])
+    missing_usual = usual[~usual['taxid'].isin(taxids['taxid'])]
+    all_taxids = pd.concat([taxids.reset_index(), missing_usual])
+
     return all_taxids, allergens, unclassified
 
 def get_taxids(all_taxids: Path) -> set:
@@ -85,15 +95,20 @@ def download_genomes(all_taxids: Path, dir_intermediary: Path, dir_genomes: Path
     :return: None
     """
     taxids = get_taxids(all_taxids)
+    dir_intermediary.mkdir(parents=True, exist_ok=True)
+
     for taxid in taxids:
         logger.info(f'Getting genome for {taxid}')
-        outdir = Path(dir_intermediary / taxid).mkdir(parents=True, exist_ok=True)
-        outfile = Path(dir_intermediary / taxid / 'dataset.zip').as_posix()
+        taxid_dir = dir_intermediary / taxid
+        taxid_dir.mkdir(exist_ok=True)
+
+        outfile = taxid_dir / 'dataset.zip'
         try:
             subprocess.run(
                 ['datasets', 'download', 'genome', 'taxon', taxid,
                     '--reference',
-                    '--filename', outfile], capture_output=True, check=True)
+                    '--filename', str(outfile)],
+                capture_output=True, check=True)
 
             command = Command(' '.join([
                 'unzip',
@@ -116,7 +131,9 @@ def download_genomes(all_taxids: Path, dir_intermediary: Path, dir_genomes: Path
             #logger.info(f'Error output: {e.stderr}.')
             logger.info(f'Warning: genome download failed for {taxid}.')
 
-        shutil.rmtree(dir_intermediary.absolute())
+        # Clean up only the specific taxid subdirectory, not the entire intermediary directory
+        if taxid_dir.exists():
+            shutil.rmtree(taxid_dir)
 
 def make_bed_files(all_taxids: Path, dir_genome: Path) -> None:
     """
@@ -129,7 +146,7 @@ def make_bed_files(all_taxids: Path, dir_genome: Path) -> None:
     for taxid in taxids:
         try:
             ref_genome = pysam.FastaFile(str(list(dir_genome.glob(taxid + '*.fna'))[0]))
-        except:
+        except (IndexError, FileNotFoundError, OSError):
             print('Warning: skipping taxid ' + str(taxid), flush=True)
             continue
         region_names = []
@@ -138,8 +155,8 @@ def make_bed_files(all_taxids: Path, dir_genome: Path) -> None:
             region_names.append(seq_name)
             region_lens.append(ref_genome.get_reference_length(seq_name))
 
-        bed_file = str(dir_genome) + '/' + taxid + '.bed'
-        with open(bed_file, 'w') as file:
+        bed_file = dir_genome / f'{taxid}.bed'
+        with open(str(bed_file), 'w') as file:
             for region_name, region_len in zip(region_names, region_lens):
                 line = f"{region_name}\t0\t{region_len}\n"
                 file.write(line)
@@ -159,29 +176,33 @@ def split_bam(all_taxids: Path, bam: Path, reads_basename: Path, dir_genomes: Pa
     genome_bamfiles = {}
     for taxid in taxids:
         region_names = []
-        region_file = str(dir_genomes) + '/' + taxid + '.bed'
+        region_file = dir_genomes / f'{taxid}.bed'
         # create dict with reference genomes and their respective regions
         try:
-            with open(region_file, 'r') as file:
+            with open(str(region_file), 'r') as file:
                 for line in file:
                     columns = line.strip().split()
                     region_names.append(columns[0])
-        except:
+        except (FileNotFoundError, IndexError, OSError):
             print("Warning: Skipped {0} because file was missing".format(taxid), flush=True)
             continue
         genome_region_dict[taxid] = region_names
 
-        # create a bam file for this genome, the header has to be identical to the original bam file for the splitting to work
-        bamfile_name = str(reads_basename) + f'/{taxid}.bam'
-        genome_bamfiles[taxid] = pysam.AlignmentFile(bamfile_name, 'wb', template=bamfile)
+    region_to_taxid = {}
+    for taxid, regions in genome_region_dict.items():
+        for region in regions:
+            region_to_taxid[region] = taxid
 
-    # put mapped reads in separate bam files per reference genome
+        # create a bam file for this genome, the header has to be identical to the original bam file for the splitting to work
+        bamfile_name = reads_basename / f'{taxid}.bam'
+        genome_bamfiles[taxid] = pysam.AlignmentFile(str(bamfile_name), 'wb', template=bamfile)
+
     for read in bamfile:
         if not read.is_unmapped:
             reference = read.reference_name
-            for taxid in genome_region_dict.keys():
-                if reference in genome_region_dict[taxid]:
-                    genome_bamfiles[taxid].write(read)
+            taxid = region_to_taxid.get(reference)
+            if taxid:
+                genome_bamfiles[taxid].write(read)
 
 def sort_index_stats(taxid: str, reads_basename: Path, tmp_dir: Path, dir_genomes: Path) -> set:
     """
@@ -215,7 +236,7 @@ def sort_index_stats(taxid: str, reads_basename: Path, tmp_dir: Path, dir_genome
     command.run(tmp_dir)
     reads = int(command.stdout)
 
-    # calculate depth and breadth of coverage if there are at least 50 mapped reads:
+    # calculate depth and breadth of coverage if there are at least 5 mapped reads:
     if reads > 4:
         depthfile = taxid + '_depth.tsv'
         command = Command(' '.join([
@@ -228,14 +249,19 @@ def sort_index_stats(taxid: str, reads_basename: Path, tmp_dir: Path, dir_genome
         ]))
         command.run(tmp_dir)
 
-        data_depth = pd.read_table(Path(reads_basename / depthfile), names=['chr', 'pos', 'depth'])
-        depth = data_depth['depth'].mean() if not data_depth.empty else 0.0
-        breadth = (100 * (sum(data_depth['depth'] > 0) / len(data_depth))) if sum(data_depth['depth'] > 0) != 0 else 0.0
+# Calculate depth using awk (constant memory usage)
+        command = Command(
+            f"awk '{{sum+=$3; count++; if($3>0) cov++}} END {{print sum/count, (cov/count)*100}}' {reads_basename}/{depthfile}")
+        command.run(tmp_dir)
+        depth_str, breadth_str = command.stdout.strip().split()
+        depth = float(depth_str)
+        breadth = float(breadth_str)
     else:
         depth = 0.0
         breadth = 0.0
 
     return depth, breadth, reads
+
 def sanitize_input_name(name: str, extension: str) -> str:
     """
     Sanitizes the input file name.

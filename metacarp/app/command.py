@@ -69,7 +69,7 @@ class Command(object):
         :param disable_logging: If True, logging is disabled
         :return: None
         """
-        if disable_logging is False:
+        if not disable_logging:
             logger.info(f'Executing command: {self.command}')
         if self.command is None:
             raise ValueError("Invalid command 'None'")
@@ -86,6 +86,6 @@ class Command(object):
         else:
             self._stderr = ''
         self._return_code = self._procedure.returncode
-        if disable_logging is False:
+        if not disable_logging:
             logger.debug(f'stdout: {self._stdout}')
             logger.debug(f'stderr: {self._stderr}')

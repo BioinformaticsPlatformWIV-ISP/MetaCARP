@@ -5,6 +5,7 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Optional, Sequence
 
+from metacarp.app.utils.snakemakeutils import parse_illumina_pairs
 from metacarp.camel_gene_detection.app.command.command import Command
 from metacarp.camel_gene_detection.app.snakemake.snakepipelineutils import SnakePipelineUtils
 from metacarp.camel_gene_detection.app.loggers import initialize_logging, logger
@@ -90,18 +91,7 @@ class GmmScreening:
 
         input_dict = {}
         if self._args.ilmn_in is not None:
-            for fq_file in sorted(Path(self._args.ilmn_in).glob('*.fastq.gz')):
-                name = fq_file.name.split('_')[0]
-                try:
-                    input_files = [next(Path(self._args.ilmn_in).glob(name + '_*_R1_*.fastq.gz')),
-                             next(Path(self._args.ilmn_in).glob(name + '_*_R2_*.fastq.gz'))]
-                    input_dict[name] = {'fq_fw': str(input_files[0].absolute()), 'fq_rv': str(input_files[1].absolute()),
-                                        'tech': 'ilmn'}
-                except StopIteration:
-                    input_files = [next(Path(self._args.ilmn_in).glob(name + '_1*.fastq.gz')),
-                             next(Path(self._args.ilmn_in).glob(name + '_2*.fastq.gz'))]
-                    input_dict[name] = {'fq_fw': str(input_files[0].absolute()), 'fq_rv': str(input_files[1].absolute()),
-                                        'tech': 'ilmn'}
+            input_dict.update(parse_illumina_pairs(Path(self._args.ilmn_in)))
         if self._args.ont_in is not None:
             for fq_file in sorted(Path(self._args.ont_in).glob('*.fastq.gz')):
                 input_dict[fq_file.name.split('.')[0]] = {'fq': str(fq_file.absolute()), 'tech': 'ont'}

@@ -30,6 +30,9 @@ conda activate metacarp
 conda install bioconda::metacarp -c bioconda -c conda-forge
 ```
 
+Note that the conda installation does not include a Kraken2 Database. 
+More information on how to build a Kraken2 Database is available in the [Kraken2 Manual](https://github.com/DerrickWood/kraken2/wiki/Manual#kraken-2-databases).
+
 ### Manual installation
 
 The MetaCARP workflow has the following dependencies:
