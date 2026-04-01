@@ -16,7 +16,7 @@ def parse_illumina_pairs(ilmn_dir: Path) -> dict:
     input_dict = {}
 
     # Pattern 1: Standard Illumina naming (e.g., Sample_S1_L001_R1_001.fastq.gz)
-    illumina_pattern = re.compile(r'^(.+?)_S\d+_L\d+_R[12]_\d+\.fastq\.gz$')
+    illumina_pattern = re.compile(r'^(.+?)_S\d+[_L\d+]?_R[12]_\d+\.fastq\.gz$')
 
     # Pattern 2: Simple R1/R2 naming (e.g., Sample_1.fastq.gz or Sample_R1.fastq.gz)
     simple_pattern = re.compile(r'^(.+?)_[R]?[12]\.fastq\.gz$')
