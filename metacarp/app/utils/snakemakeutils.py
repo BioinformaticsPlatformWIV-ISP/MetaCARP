@@ -32,8 +32,8 @@ def parse_illumina_pairs(ilmn_dir: Path) -> dict:
         match = illumina_pattern.match(fq_file.name)
         if match:
             sample_name = match.group(1)
-            r1_pattern = f"{sample_name}_S*_L*_R1_*.fastq.gz"
-            r2_pattern = f"{sample_name}_S*_L*_R2_*.fastq.gz"
+            r1_pattern = f"{sample_name}_*_R1_*.fastq.gz"
+            r2_pattern = f"{sample_name}_*_R2_*.fastq.gz"
         else:
             # Try simple format
             match = simple_pattern.match(fq_file.name)
